@@ -62,12 +62,18 @@ paths:
       responses:
         '201':
           description: Account created. Sets the SESSION cookie.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationResponse'
           headers:
             Set-Cookie:
               description: Sets the SESSION cookie for the new account.
               schema:
                 type: string
         '401':
+          $ref: '#/components/responses/Problem'
+        '400':
           $ref: '#/components/responses/Problem'
         '409':
           $ref: '#/components/responses/Problem'
@@ -218,9 +224,29 @@ components:
         email:
           type: string
           format: email
+          maxLength: 256
         password:
           type: string
           format: password
+          minLength: 15
+          maxLength: 128
+        displayName:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 80
+          description: Optional. If supplied as a string, must not be blank after trimming.
+    RegistrationResponse:
+      type: object
+      required: [id, email, displayName]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        displayName:
+          type: [string, 'null']
     LoginRequest:
       type: object
       required: [email, password]
